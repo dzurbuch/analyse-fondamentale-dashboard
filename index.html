@@ -7,104 +7,144 @@
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
 :root {
-  --bg: #0d1117;
-  --surface: #161b22;
-  --surface2: #1c2333;
-  --border: #30363d;
-  --text: #e6edf3;
-  --text2: #8b949e;
-  --green: #3fb950;
-  --orange: #d29922;
-  --red: #f85149;
-  --blue: #58a6ff;
-  --accent: #1f6feb;
+  --bg: #0d1117; --surface: #161b22; --surface2: #1c2333; --border: #30363d;
+  --text: #e6edf3; --text2: #8b949e; --green: #3fb950; --orange: #d29922;
+  --red: #f85149; --blue: #58a6ff; --accent: #1f6feb;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-a { color: var(--blue); text-decoration: none; }
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--blue);text-decoration:none}
 
 /* Header */
-.header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.header h1 { font-size: 20px; font-weight: 600; white-space: nowrap; }
-.header .count { color: var(--text2); font-size: 14px; }
-.search { flex: 1; min-width: 200px; max-width: 400px; margin-left: auto; }
-.search input { width: 100%; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; outline: none; }
-.search input:focus { border-color: var(--accent); }
-.search input::placeholder { color: var(--text2); }
-.refresh-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text2); font-size: 18px; padding: 4px 10px; cursor: pointer; transition: all 0.15s; line-height: 1; }
-.refresh-btn:hover { border-color: var(--text2); color: var(--text); }
-.refresh-btn.spinning { animation: spin 0.6s linear; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.header{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.header h1{font-size:20px;font-weight:600;white-space:nowrap}
+.header .count{color:var(--text2);font-size:14px}
+.search{flex:1;min-width:200px;max-width:400px;margin-left:auto}
+.search input{width:100%;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search input::placeholder{color:var(--text2)}
+.icon-btn{background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:18px;padding:4px 10px;cursor:pointer;transition:all .15s;line-height:1}
+.icon-btn:hover{border-color:var(--text2);color:var(--text)}
+.icon-btn.spinning{animation:spin .6s linear}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* Filters */
-.filters { padding: 12px 32px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.filters label { color: var(--text2); font-size: 13px; margin-right: 4px; }
-.filter-btn { padding: 4px 12px; font-size: 13px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; transition: all 0.15s; }
-.filter-btn:hover { border-color: var(--text2); }
-.filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.sort-select { padding: 4px 8px; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); cursor: pointer; margin-left: auto; }
+.filters{padding:12px 32px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters label{color:var(--text2);font-size:13px;margin-right:4px}
+.filter-btn{padding:4px 12px;font-size:13px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--text2)}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.sort-select,.sector-select{padding:4px 8px;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer}
+.sector-select{margin-left:8px}
+.sort-select{margin-left:auto}
+.toggle-adv{padding:4px 12px;font-size:12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--blue);cursor:pointer;margin-left:8px}
+.toggle-adv:hover{border-color:var(--blue)}
+
+/* Advanced filters */
+.adv-filters{display:none;padding:12px 32px;border-bottom:1px solid var(--border);gap:12px 24px;flex-wrap:wrap;align-items:center}
+.adv-filters.open{display:flex}
+.adv-f{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.adv-f input[type=number]{width:52px;padding:3px 6px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:12px;text-align:center;-moz-appearance:textfield}
+.adv-f input::-webkit-outer-spin-button,.adv-f input::-webkit-inner-spin-button{-webkit-appearance:none}
+.adv-reset{padding:3px 10px;font-size:11px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer}
+.adv-reset:hover{color:var(--red);border-color:var(--red)}
 
 /* Dashboard grid */
-.dashboard { padding: 24px 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.dashboard{padding:24px 32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(370px,1fr));gap:16px}
 
 /* Card */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; cursor: pointer; transition: all 0.15s; position: relative; }
-.card:hover { border-color: var(--text2); transform: translateY(-1px); }
-.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-.card-name { font-size: 17px; font-weight: 600; }
-.card-date { font-size: 12px; color: var(--text2); }
-.card-badges { display: flex; gap: 8px; margin-bottom: 14px; }
-.badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-.badge-acheter { background: rgba(63,185,80,0.15); color: var(--green); }
-.badge-conserver { background: rgba(210,153,34,0.15); color: var(--orange); }
-.badge-vendre { background: rgba(248,81,73,0.15); color: var(--red); }
-.badge-score { background: rgba(88,166,255,0.15); color: var(--blue); }
-.sigma { font-size: 13px; font-weight: 600; }
-.sigma-neg { color: var(--green); }
-.sigma-pos { color: var(--red); }
-.sigma-neutral { color: var(--orange); }
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;cursor:pointer;transition:all .15s;position:relative}
+.card:hover{border-color:var(--text2);transform:translateY(-1px)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.card-name{font-size:17px;font-weight:600}
+.card-date{font-size:11px;color:var(--text2)}
+.card-sector{font-size:11px;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sector-tag{padding:1px 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-size:10px;color:var(--text2)}
 
-.card-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
-.metric { display: flex; justify-content: space-between; font-size: 13px; }
-.metric-label { color: var(--text2); }
-.metric-value { font-weight: 500; }
-.card-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-.consensus-target { font-size: 13px; }
-.upside-pos { color: var(--green); font-weight: 600; }
-.upside-neg { color: var(--red); font-weight: 600; }
+/* Live price */
+.card-price{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.live-price{font-size:22px;font-weight:700}
+.live-change{font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px}
+.live-change.pos{background:rgba(63,185,80,.15);color:var(--green)}
+.live-change.neg{background:rgba(248,81,73,.15);color:var(--red)}
+.live-change.flat{background:rgba(139,148,158,.15);color:var(--text2)}
+.live-loading{font-size:13px;color:var(--text2)}
+
+/* Badges */
+.card-badges{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+.badge{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.badge-acheter{background:rgba(63,185,80,.15);color:var(--green)}
+.badge-conserver{background:rgba(210,153,34,.15);color:var(--orange)}
+.badge-vendre{background:rgba(248,81,73,.15);color:var(--red)}
+.badge-score{background:rgba(88,166,255,.15);color:var(--blue)}
+
+/* Gauges */
+.card-gauges{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.gauge{display:flex;align-items:center;gap:8px}
+.gauge-label{font-size:11px;color:var(--text2);width:70px;text-align:right;flex-shrink:0}
+.gauge-track{flex:1;height:6px;border-radius:3px;position:relative}
+.gauge-marker{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--text);border:2px solid var(--bg);transform:translate(-50%,-50%);box-shadow:0 0 3px rgba(0,0,0,.5)}
+.gauge-value{font-size:11px;font-weight:600;width:58px;flex-shrink:0}
+
+/* Info button */
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:9px;font-weight:700;cursor:pointer;transition:all .15s;flex-shrink:0;font-style:italic;font-family:Georgia,serif}
+.info-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(31,111,235,.1)}
+
+/* Card info buttons row */
+.card-info-row{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.card-info-item{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2);cursor:pointer;padding:2px 6px;border-radius:4px;transition:background .15s}
+.card-info-item:hover{background:var(--surface2)}
+
+/* Card footer */
+.card-footer{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.consensus-target{font-size:13px}
+.upside-pos{color:var(--green);font-weight:600}
+.upside-neg{color:var(--red);font-weight:600}
 
 /* Detail view */
-.detail-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; }
-.detail-overlay.open { display: block; }
-.detail-panel { position: fixed; top: 0; right: 0; width: min(900px, 90vw); height: 100vh; background: var(--bg); border-left: 1px solid var(--border); overflow-y: auto; z-index: 101; padding: 32px; }
-.detail-close { position: sticky; top: 0; float: right; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 6px 14px; cursor: pointer; font-size: 14px; z-index: 10; }
-.detail-close:hover { background: var(--surface2); }
+.detail-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:100}
+.detail-overlay.open{display:block}
+.detail-panel{position:fixed;top:0;right:0;width:min(900px,90vw);height:100vh;background:var(--bg);border-left:1px solid var(--border);overflow-y:auto;z-index:101;padding:32px}
+.detail-close{position:sticky;top:0;float:right;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 14px;cursor:pointer;font-size:14px;z-index:10}
+.detail-close:hover{background:var(--surface2)}
+
+/* Info popup */
+.info-popup-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:500}
+.info-popup-overlay.open{display:block}
+.info-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:min(480px,90vw);max-height:80vh;overflow-y:auto;z-index:501;box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.info-popup h3{font-size:16px;margin-bottom:12px;color:var(--blue)}
+.info-popup p{font-size:14px;color:var(--text);margin-bottom:10px;line-height:1.6}
+.info-popup .term{font-weight:600;color:var(--blue)}
+.info-popup .tip{background:var(--surface2);border-left:3px solid var(--accent);padding:8px 14px;border-radius:0 6px 6px 0;font-size:13px;margin-top:8px;color:var(--text2)}
+.info-popup-close{position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer}
 
 /* Markdown rendered content */
-.md-content h1 { font-size: 24px; margin: 24px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.md-content h2 { font-size: 19px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--blue); }
-.md-content h3 { font-size: 15px; margin: 18px 0 8px; color: var(--text); }
-.md-content p { margin: 8px 0; color: var(--text); font-size: 14px; }
-.md-content blockquote { border-left: 3px solid var(--accent); padding: 8px 16px; margin: 12px 0; background: var(--surface); border-radius: 0 6px 6px 0; font-size: 14px; }
-.md-content table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
-.md-content th { background: var(--surface2); padding: 8px 10px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
-.md-content td { padding: 7px 10px; border: 1px solid var(--border); }
-.md-content tr:hover td { background: var(--surface); }
-.md-content ul, .md-content ol { margin: 8px 0 8px 20px; font-size: 14px; }
-.md-content li { margin: 3px 0; }
-.md-content strong { color: var(--text); }
-.md-content em { color: var(--text2); }
-.md-content hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
-.md-content code { background: var(--surface2); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+.md-content h1{font-size:24px;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.md-content h2{font-size:19px;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);color:var(--blue)}
+.md-content h3{font-size:15px;margin:18px 0 8px;color:var(--text)}
+.md-content p{margin:8px 0;color:var(--text);font-size:14px}
+.md-content blockquote{border-left:3px solid var(--accent);padding:8px 16px;margin:12px 0;background:var(--surface);border-radius:0 6px 6px 0;font-size:14px}
+.md-content table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+.md-content th{background:var(--surface2);padding:8px 10px;text-align:left;border:1px solid var(--border);font-weight:600}
+.md-content td{padding:7px 10px;border:1px solid var(--border)}
+.md-content tr:hover td{background:var(--surface)}
+.md-content ul,.md-content ol{margin:8px 0 8px 20px;font-size:14px}
+.md-content li{margin:3px 0}
+.md-content strong{color:var(--text)}
+.md-content em{color:var(--text2)}
+.md-content hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+.md-content code{background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:13px}
+.md-content .section-header{display:flex;align-items:center;gap:8px}
+.md-content .section-info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:11px;cursor:pointer;font-style:italic;font-family:Georgia,serif;flex-shrink:0;transition:all .15s}
+.md-content .section-info-btn:hover{border-color:var(--blue);color:var(--blue)}
 
-/* Loading & empty */
-.loading { text-align: center; padding: 60px; color: var(--text2); }
-.empty { text-align: center; padding: 60px; color: var(--text2); }
+.loading{text-align:center;padding:60px;color:var(--text2)}
+.empty{text-align:center;padding:60px;color:var(--text2)}
 
-@media (max-width: 600px) {
-  .header, .filters, .dashboard { padding-left: 16px; padding-right: 16px; }
-  .dashboard { grid-template-columns: 1fr; }
-  .detail-panel { width: 100vw; }
+@media(max-width:600px){
+  .header,.filters,.adv-filters,.dashboard{padding-left:16px;padding-right:16px}
+  .dashboard{grid-template-columns:1fr}
+  .detail-panel{width:100vw}
 }
 </style>
 </head>
@@ -113,10 +153,8 @@ a { color: var(--blue); text-decoration: none; }
 <div class="header">
   <h1>Analyses Fondamentales</h1>
   <span class="count" id="count"></span>
-  <div class="search">
-    <input type="text" id="search" placeholder="Rechercher une entreprise...">
-  </div>
-  <button class="refresh-btn" id="refresh" title="Rafraîchir les analyses">↻</button>
+  <div class="search"><input type="text" id="search" placeholder="Rechercher une entreprise..."></div>
+  <button class="icon-btn" id="refresh" title="Rafraîchir">↻</button>
 </div>
 
 <div class="filters">
@@ -125,21 +163,32 @@ a { color: var(--blue); text-decoration: none; }
   <button class="filter-btn" data-filter="ACHETER">Acheter</button>
   <button class="filter-btn" data-filter="CONSERVER">Conserver</button>
   <button class="filter-btn" data-filter="VENDRE">Vendre</button>
+  <select class="sector-select" id="sector-filter"><option value="all">Tous secteurs</option></select>
   <select class="sort-select" id="sort">
     <option value="name">Tri : Nom</option>
     <option value="score-desc">Score ↓</option>
     <option value="score-asc">Score ↑</option>
-    <option value="sigma-asc">σ ↑ (plus sous-évalué)</option>
-    <option value="sigma-desc">σ ↓ (plus sur-évalué)</option>
+    <option value="sigma-asc">σ ↑ (sous-évalué)</option>
+    <option value="sigma-desc">σ ↓ (sur-évalué)</option>
     <option value="rendement-desc">Rendement ↓</option>
     <option value="per-asc">PER ↑</option>
     <option value="date-desc">Date ↓</option>
   </select>
+  <button class="toggle-adv" id="toggle-adv">Filtres avancés ▼</button>
 </div>
 
-<div class="dashboard" id="dashboard">
-  <div class="loading">Chargement des analyses...</div>
+<div class="adv-filters" id="adv-filters">
+  <div class="adv-f"><span>Score</span><input type="number" id="f-score-min" placeholder="min" step="1" min="0" max="10">—<input type="number" id="f-score-max" placeholder="max" step="1" min="0" max="10"></div>
+  <div class="adv-f"><span>σ</span><input type="number" id="f-sigma-min" placeholder="min" step="0.1">—<input type="number" id="f-sigma-max" placeholder="max" step="0.1"></div>
+  <div class="adv-f"><span>PER</span><input type="number" id="f-per-min" placeholder="min" step="1">—<input type="number" id="f-per-max" placeholder="max" step="1"></div>
+  <div class="adv-f"><span>Marge %</span><input type="number" id="f-marge-min" placeholder="min" step="1">—<input type="number" id="f-marge-max" placeholder="max" step="1"></div>
+  <div class="adv-f"><span>ROE %</span><input type="number" id="f-roe-min" placeholder="min" step="1">—<input type="number" id="f-roe-max" placeholder="max" step="1"></div>
+  <div class="adv-f"><span>Dette/EB</span><input type="number" id="f-dette-min" placeholder="min" step="0.1">—<input type="number" id="f-dette-max" placeholder="max" step="0.1"></div>
+  <div class="adv-f"><span>Rdt %</span><input type="number" id="f-rdt-min" placeholder="min" step="0.1">—<input type="number" id="f-rdt-max" placeholder="max" step="0.1"></div>
+  <button class="adv-reset" id="adv-reset">Réinitialiser</button>
 </div>
+
+<div class="dashboard" id="dashboard"><div class="loading">Chargement des analyses...</div></div>
 
 <div class="detail-overlay" id="overlay"></div>
 <div class="detail-panel" id="detail" style="display:none">
@@ -147,164 +196,527 @@ a { color: var(--blue); text-decoration: none; }
   <div class="md-content" id="detail-content"></div>
 </div>
 
+<div class="info-popup-overlay" id="info-overlay"></div>
+<div class="info-popup" id="info-popup" style="display:none">
+  <button class="info-popup-close" id="info-close">✕</button>
+  <h3 id="info-title"></h3>
+  <div id="info-body"></div>
+</div>
+
 <script>
+/* ══════════════════════════════════════
+   CONSTANTS & DATA
+   ══════════════════════════════════════ */
+
 const ANALYSES_DIR = 'analyses/';
 let allAnalyses = [];
 let activeFilter = 'all';
 
-async function init() {
-  try {
-    const resp = await fetch('/api/analyses');
-    const data = await resp.json();
-    const promises = data.analyses.map(async (entry) => {
-      try {
-        const mdResp = await fetch(ANALYSES_DIR + entry.file);
-        if (!mdResp.ok) return null;
-        const md = await mdResp.text();
-        return parseAnalysis(md, entry.file);
-      } catch(e) { return null; }
-    });
-    allAnalyses = (await Promise.all(promises)).filter(Boolean);
-    render();
-  } catch(e) {
-    document.getElementById('dashboard').innerHTML = '<div class="empty">Impossible de charger les analyses. Vérifiez que le serveur est lancé (open-site.sh).</div>';
-  }
-}
+const EXCHANGE_MAP = {
+  'euronext paris':'.PA','euronext amsterdam':'.AS','euronext brussels':'.BR',
+  'nyse':'','new york':'','nasdaq':'',
+  'lse':'.L','london':'.L','xetra':'.DE','frankfurt':'.DE',
+  'borsa italiana':'.MI','milan':'.MI','six':'.SW','zurich':'.SW',
+  'tse':'.T','tokyo':'.T','hkex':'.HK','hong kong':'.HK','tsx':'.TO','toronto':'.TO',
+  'asx':'.AX','bme':'.MC','madrid':'.MC',
+};
+
+/* Gauge configs: min, max, invert (true = lower is better) */
+const GAUGES = {
+  sigma:  {label:'σ',       min:-3,  max:3,   invert:true,  fmt:v=>v.toFixed(1)+' σ'},
+  per:    {label:'PER',     min:5,   max:50,  invert:true,  fmt:v=>v.toFixed(0)},
+  margeOp:{label:'Marge op',min:0,   max:50,  invert:false, fmt:v=>v.toFixed(1)+'%'},
+  roe:    {label:'ROE',     min:0,   max:40,  invert:false, fmt:v=>v.toFixed(1)+'%'},
+  dette:  {label:'Dette/EB',min:0,   max:5,   invert:true,  fmt:v=>v.toFixed(1)+'x'},
+  rdt:    {label:'Rdt div', min:0,   max:8,   invert:false, fmt:v=>v.toFixed(2)+'%'},
+};
+
+/* ══════════════════════════════════════
+   INFO DEFINITIONS
+   ══════════════════════════════════════ */
+
+const METRIC_INFO = {
+  score: {
+    title:'Score global',
+    body:`<p>Note de <span class="term">1 à 10</span> qui synthétise la qualité fondamentale de l'entreprise. Elle combine 6 critères : qualité du business, santé financière, valorisation, moat, gouvernance et retour à l'actionnaire.</p>
+    <div class="tip">7-10 = entreprise de grande qualité. 4-6 = moyenne. 1-3 = fragile ou spéculative.</div>`
+  },
+  reco: {
+    title:'Recommandation',
+    body:`<p>Verdict d'investissement sur un <span class="term">horizon supérieur à 3 ans</span>. Trois options :</p>
+    <p><strong>ACHETER</strong> — le prix actuel offre une marge de sécurité suffisante.<br>
+    <strong>CONSERVER</strong> — garder si déjà en portefeuille, ne pas renforcer.<br>
+    <strong>VENDRE</strong> — valorisation excessive, risque de sous-performance.</p>
+    <div class="tip">La reco s'appuie sur le croisement du score qualité et du signal σ.</div>`
+  },
+  sigma: {
+    title:'Écart vs tendance LT (σ)',
+    body:`<p>Mesure en <span class="term">écarts-types (σ)</span> de la distance entre le cours actuel et sa droite de régression long terme (10+ ans). C'est un indicateur statistique de sur- ou sous-évaluation.</p>
+    <p><strong>σ &lt; -1</strong> → nettement sous-évalué par rapport à sa tendance historique<br>
+    <strong>-1 &lt; σ &lt; +1</strong> → dans la zone normale<br>
+    <strong>σ &gt; +1</strong> → nettement sur-évalué</p>
+    <div class="tip">Un σ très négatif sur une entreprise de qualité (score ≥ 7) est un signal d'achat fort. Mais attention : un σ négatif peut aussi refléter une dégradation structurelle.</div>`
+  },
+  per: {
+    title:'PER (Price Earnings Ratio)',
+    body:`<p>Le <span class="term">PER</span> = cours de l'action ÷ bénéfice net par action. Il indique combien d'années de bénéfices actuels il faut pour "rembourser" le prix de l'action.</p>
+    <p>Un PER de 20 signifie que tu paies 20 fois les bénéfices annuels.</p>
+    <div class="tip">Compare toujours le PER actuel à la moyenne historique de l'entreprise (pas entre entreprises de secteurs différents). Un PER inférieur à sa moyenne historique peut indiquer une sous-valorisation.</div>`
+  },
+  margeOp: {
+    title:'Marge opérationnelle',
+    body:`<p>Le <span class="term">résultat d'exploitation</span> divisé par le chiffre d'affaires, en %. Mesure l'efficacité opérationnelle : combien l'entreprise gagne sur chaque euro de vente avant intérêts et impôts.</p>
+    <div class="tip">Une marge élevée et stable indique un pricing power fort. Compare à la moyenne 10 ans : une marge en baisse peut signaler une pression concurrentielle.</div>`
+  },
+  roe: {
+    title:'ROE (Return on Equity)',
+    body:`<p>Le <span class="term">retour sur capitaux propres</span> = bénéfice net ÷ capitaux propres. Mesure la rentabilité pour les actionnaires : combien l'entreprise génère de profit avec l'argent investi.</p>
+    <div class="tip">Un ROE &gt; 15% est généralement excellent. Vérifie qu'il ne soit pas artificiellement gonflé par un endettement excessif (compare avec le ROCE).</div>`
+  },
+  dette: {
+    title:'Dette nette / EBITDA',
+    body:`<p>Ratio de <span class="term">levier financier</span>. Il mesure combien d'années de résultat opérationnel brut (EBITDA) il faudrait pour rembourser toute la dette nette.</p>
+    <p><strong>&lt; 1x</strong> → bilan forteresse<br>
+    <strong>1-2x</strong> → confortable<br>
+    <strong>2-3x</strong> → à surveiller<br>
+    <strong>&gt; 3x</strong> → endettement élevé</p>
+    <div class="tip">Un ratio bas donne de la flexibilité : capacité d'acquisition, résistance aux crises. Un ratio élevé augmente le risque en cas de retournement.</div>`
+  },
+  rdt: {
+    title:'Rendement dividende',
+    body:`<p>Le <span class="term">dividende annuel par action</span> divisé par le cours, en %. C'est le "loyer" que l'action te verse chaque année.</p>
+    <div class="tip">Un rendement anormalement élevé par rapport à la moyenne historique peut indiquer que le cours a baissé (opportunité) ou que le dividende va être coupé (piège). Vérifie le taux de distribution et la tendance du BNPA.</div>`
+  },
+  bnpa: {
+    title:'Croissance BNPA attendue',
+    body:`<p>Progression attendue du <span class="term">Bénéfice Net Par Action</span> selon le consensus des analystes, entre l'année N+1 et N+2.</p>
+    <div class="tip">C'est le moteur de la création de valeur. Une croissance du BNPA de +10%/an avec un PER stable signifie +10%/an sur le cours.</div>`
+  },
+  objectif: {
+    title:'Objectif de cours consensus',
+    body:`<p>La <span class="term">médiane des objectifs de cours</span> des analystes professionnels couvrant la valeur. Indique le potentiel de hausse (ou de baisse) par rapport au cours actuel.</p>
+    <div class="tip">Le consensus n'est pas une prédiction fiable, mais un écart important (&gt; 30%) peut confirmer une sous-valorisation. À croiser avec le signal σ.</div>`
+  },
+};
+
+const SECTION_INFO = {
+  'Tableau de synthèse': {
+    title:'Tableau de synthèse',
+    body:`<p>Les <span class="term">10 indicateurs clés</span> pour évaluer l'action en un coup d'œil. Conçu pour permettre une décision rapide sans lire l'analyse complète.</p>
+    <div class="tip">Le tableau combine qualité (score), valorisation (PER, σ), rentabilité (ROE, marges), solidité (dette) et retour (dividende). Si le score est ≥ 7 et le σ &lt; -1, c'est un signal d'achat fort.</div>`
+  },
+  'Résumé exécutif': {
+    title:'Résumé exécutif',
+    body:`<p>Synthèse en 3-5 phrases de la <span class="term">thèse d'investissement</span> : ce que fait l'entreprise, sa qualité fondamentale, sa valorisation et la conclusion.</p>`
+  },
+  'Profil': {
+    title:'1. Profil de l\'entreprise',
+    body:`<p>Description du <span class="term">modèle économique</span>, de la décomposition du chiffre d'affaires par activité et géographie, et de la saisonnalité.</p>
+    <div class="tip">La diversification géographique et par segment réduit le risque. La saisonnalité aide à interpréter les résultats trimestriels.</div>`
+  },
+  'Gouvernance': {
+    title:'2. Gouvernance',
+    body:`<p>Évalue la <span class="term">qualité du management</span> : parcours du dirigeant, structure actionnariale (familiale, institutionnelle...), allocation de capital et risques de succession.</p>
+    <div class="tip">Une gouvernance familiale avec le fondateur offre souvent une vision long terme. Le risque homme-clé est à surveiller.</div>`
+  },
+  'Secteur': {
+    title:'3. Dynamique sectorielle',
+    body:`<p>Analyse du <span class="term">marché</span> dans lequel évolue l'entreprise : taille, croissance, tendances structurelles, barrières à l'entrée et cyclicité.</p>
+    <div class="tip">Un secteur en croissance structurelle avec de fortes barrières à l'entrée est l'environnement idéal pour un investissement long terme.</div>`
+  },
+  'Financier': {
+    title:'4. Analyse financière',
+    body:`<p>Historique des <span class="term">résultats sur 10 ans</span> avec moyennes et taux de croissance annuel moyen (TCAm). Couvre le CA, marges, bénéfices, cash-flow, dette et dividendes.</p>
+    <div class="tip">Les moyennes 10 ans distinguent la performance structurelle des effets de cycle. Le TCAm révèle la tendance de fond.</div>`
+  },
+  'Valorisation': {
+    title:'5. Valorisation',
+    body:`<p>Le cours actuel est-il <span class="term">cher ou bon marché</span> ? Compare les ratios de valorisation (PER, EV/EBITDA) à leurs moyennes historiques et au consensus des analystes.</p>
+    <div class="tip">Le signal σ (écart à la droite de régression) est l'indicateur le plus fiable : il intègre la tendance historique de l'entreprise.</div>`
+  },
+  'Moat': {
+    title:'6. Moat (avantage compétitif)',
+    body:`<p>Le <span class="term">"moat"</span> (fossé) représente les avantages compétitifs durables qui protègent l'entreprise de la concurrence : marque, brevets, effet réseau, coûts de transfert, économies d'échelle.</p>
+    <div class="tip">Un moat large et durable est le meilleur prédicteur de création de valeur à long terme. C'est ce que Warren Buffett cherche en priorité.</div>`
+  },
+  'Concurrence': {
+    title:'7. Concurrence',
+    body:`<p><span class="term">Benchmark chiffré</span> avec les principaux concurrents : CA, marges, PER. Permet de situer l'entreprise dans son environnement compétitif.</p>`
+  },
+  'Prospective': {
+    title:'8. Prospective',
+    body:`<p>Perspectives à <span class="term">3-5 ans</span> : stratégie du management, impact attendu sur les comptes, et mégatendances sectorielles favorables ou défavorables.</p>`
+  },
+  'Risques': {
+    title:'9. Risques',
+    body:`<p>Inventaire des <span class="term">risques macro, sectoriels et spécifiques</span>. Chaque risque est évalué en termes de probabilité et d'impact.</p>
+    <div class="tip">Les risques ne sont pas une raison de ne pas investir, mais de demander une marge de sécurité (σ plus négatif). C'est pourquoi on croise le score qualité avec la valorisation.</div>`
+  },
+  'Conclusion': {
+    title:'10. Conclusion & Score',
+    body:`<p>Le <span class="term">score global sur 10</span> et la recommandation finale. Le score est la moyenne des notes sur 6 critères. La recommandation croise le score avec le signal σ.</p>
+    <div class="tip">Score ≥ 7 + σ &lt; -1 = achat fort. Score ≤ 5 + σ &gt; +1 = vente. Tout le reste = conserver.</div>`
+  },
+};
+
+/* ══════════════════════════════════════
+   PARSING
+   ══════════════════════════════════════ */
 
 function parseAnalysis(md, filename) {
-  const a = { filename, md, name: '', date: '', cours: '', capi: '', score: 0, reco: '', sigma: 0, sigmaRaw: '', per: '', perHist: '', bnpaGrowth: '', margeOp: '', roe: '', detteEbitda: '', rendement: '', objectif: '', upside: '', resume: '' };
+  const a = {filename, md, name:'', ticker:'', exchange:'', yahooTicker:'', date:'', cours:'', capi:'', sector:'',
+    score:0, reco:'', sigma:0, sigmaRaw:'', per:'', perNum:null, bnpaGrowth:'',
+    margeOp:'', margeOpNum:null, roe:'', roeNum:null, detteEbitda:'', detteNum:null,
+    rendement:'', rendementNum:null, objectif:'', upside:'', resume:''};
+
   const h1 = md.match(/^#\s+(.+?)(?:\s*\(|$)/m);
   if (h1) a.name = h1[1].trim();
+
+  const tickerMatch = md.match(/^#\s+.+?\((\w+)\s*:\s*(.+?)\)/m);
+  if (tickerMatch) {
+    a.ticker = tickerMatch[1].trim();
+    a.exchange = tickerMatch[2].trim();
+    const suffix = EXCHANGE_MAP[a.exchange.toLowerCase()] ?? '';
+    a.yahooTicker = a.ticker + suffix;
+  }
+
   const header = md.match(/>\s*\*\*Date\s*:\*\*\s*(.+?)\s*\|/);
   if (header) a.date = header[1].trim();
   const cours = md.match(/\*\*Cours\s*:\*\*\s*([\d,.]+)/);
   if (cours) a.cours = cours[1];
   const capi = md.match(/\*\*Capi\s*:\*\*\s*([\d\s]+\s*M)/);
   if (capi) a.capi = capi[1].trim();
+
+  const sectorMatch = md.match(/\*\*Secteur\s*:\*\*\s*(.+)/);
+  if (sectorMatch) a.sector = sectorMatch[1].trim();
+
   const tableRows = md.match(/\|\s*\d+\s*\|[^\n]+/g) || [];
   tableRows.forEach(row => {
-    const cells = row.split('|').map(c => c.trim()).filter(Boolean);
-    if (cells.length < 3) return;
+    const cells = row.split('|').map(c=>c.trim()).filter(Boolean);
+    if (cells.length<3) return;
     const num = parseInt(cells[0]);
-    const val = cells[2].replace(/\*\*/g, '');
+    const val = cells[2].replace(/\*\*/g,'');
     switch(num) {
-      case 1: a.score = parseFloat(val) || 0; break;
-      case 2: a.reco = val.toUpperCase().trim(); break;
-      case 3: a.sigmaRaw = val; a.sigma = parseFloat(val) || 0; break;
+      case 1: a.score=parseFloat(val)||0; break;
+      case 2: a.reco=val.toUpperCase().trim(); break;
+      case 3: a.sigmaRaw=val; a.sigma=parseFloat(val)||0; break;
       case 4:
-        a.per = val;
-        const perMatch = val.match(/([\d.]+)\s*vs\s*([\d.]+)/);
-        if (perMatch) { a.perNum = parseFloat(perMatch[1]); a.perHist = perMatch[2]; }
+        a.per=val;
+        const pm=val.match(/([\d.]+)\s*vs\s*([\d.]+)/);
+        if(pm){a.perNum=parseFloat(pm[1]);a.perHist=pm[2]}
         break;
-      case 5: a.bnpaGrowth = val; break;
-      case 6: a.margeOp = val.split('(')[0].trim(); break;
-      case 7: a.roe = val.split('(')[0].trim(); break;
-      case 8: a.detteEbitda = val; break;
-      case 9: a.rendement = val.split('%')[0].trim() + '%'; a.rendementNum = parseFloat(val) || 0; break;
+      case 5: a.bnpaGrowth=val; break;
+      case 6: a.margeOp=val.split('(')[0].trim(); a.margeOpNum=parseFloat(val)||null; break;
+      case 7: a.roe=val.split('(')[0].trim(); a.roeNum=parseFloat(val)||null; break;
+      case 8: a.detteEbitda=val; a.detteNum=parseFloat(val); if(isNaN(a.detteNum))a.detteNum=null; break;
+      case 9: a.rendement=val.split('%')[0].trim()+'%'; a.rendementNum=parseFloat(val)||null; break;
       case 10:
-        a.objectif = val;
-        const upMatch = val.match(/\(([+-]?[\d.]+%)\)/);
-        if (upMatch) a.upside = upMatch[1];
+        a.objectif=val;
+        const um=val.match(/\(([+-]?[\d.]+%)\)/);
+        if(um)a.upside=um[1];
         break;
     }
   });
-  const resumeMatch = md.match(/## Résumé exécutif\s*\n(?:>.*\n\s*\n)?([\s\S]*?)(?=\n---|\n## )/);
-  if (resumeMatch) a.resume = resumeMatch[1].trim().slice(0, 200) + '...';
+
+  const rm = md.match(/## Résumé exécutif\s*\n(?:>.*\n\s*\n)?([\s\S]*?)(?=\n---|\n## )/);
+  if(rm) a.resume=rm[1].trim().slice(0,200)+'...';
+
   return a;
 }
 
+/* ══════════════════════════════════════
+   LIVE QUOTES
+   ══════════════════════════════════════ */
+
+async function fetchQuotes(analyses) {
+  const tickers = [...new Set(analyses.filter(a=>a.yahooTicker).map(a=>a.yahooTicker))];
+  const results = {};
+  await Promise.allSettled(tickers.map(async t => {
+    try {
+      const r = await fetch(`/api/quote?symbol=${encodeURIComponent(t)}`);
+      if(r.ok) results[t] = await r.json();
+    } catch(e) {}
+  }));
+  return results;
+}
+
+let liveQuotes = {};
+
+function updateQuotesUI() {
+  allAnalyses.forEach(a => {
+    const el = document.getElementById('price-'+CSS.escape(a.filename));
+    if (!el) return;
+    const q = liveQuotes[a.yahooTicker];
+    if (!q || q.error) { el.innerHTML='<span class="live-loading">—</span>'; return; }
+    const cls = q.changePercent > 0 ? 'pos' : q.changePercent < 0 ? 'neg' : 'flat';
+    const sign = q.changePercent > 0 ? '+' : '';
+    const sym = q.currency==='EUR'?'€':q.currency==='USD'?'$':q.currency||'';
+    el.innerHTML=`<span class="live-price">${q.price.toFixed(2)} ${sym}</span>
+      <span class="live-change ${cls}">${sign}${q.changePercent.toFixed(2)}%</span>`;
+  });
+}
+
+/* ══════════════════════════════════════
+   GAUGE RENDERING
+   ══════════════════════════════════════ */
+
+function renderGauge(key, value) {
+  const g = GAUGES[key];
+  if (value == null || isNaN(value)) return `<div class="gauge"><span class="gauge-label">${g.label}</span><div class="gauge-track" style="background:var(--surface2)"></div><span class="gauge-value" style="color:var(--text2)">[N/D]</span></div>`;
+
+  const pct = Math.max(0, Math.min(100, ((value-g.min)/(g.max-g.min))*100));
+  const grad = g.invert
+    ? 'linear-gradient(to right, var(--green), var(--orange), var(--red))'
+    : 'linear-gradient(to right, var(--red), var(--orange), var(--green))';
+
+  // color of value text
+  let normPct = g.invert ? (100-pct) : pct;
+  const col = normPct>=66?'var(--green)':normPct>=33?'var(--orange)':'var(--red)';
+
+  return `<div class="gauge">
+    <span class="gauge-label">${g.label}</span>
+    <div class="gauge-track" style="background:${grad}">
+      <div class="gauge-marker" style="left:${pct}%"></div>
+    </div>
+    <span class="gauge-value" style="color:${col}">${g.fmt(value)}</span>
+  </div>`;
+}
+
+/* ══════════════════════════════════════
+   FILTERING
+   ══════════════════════════════════════ */
+
+function getAdvFilter(id) { const v=document.getElementById(id).value; return v===''?null:parseFloat(v); }
+
+function passesAdvFilters(a) {
+  const checks = [
+    ['f-score-min','f-score-max',a.score],
+    ['f-sigma-min','f-sigma-max',a.sigma],
+    ['f-per-min','f-per-max',a.perNum],
+    ['f-marge-min','f-marge-max',a.margeOpNum],
+    ['f-roe-min','f-roe-max',a.roeNum],
+    ['f-dette-min','f-dette-max',a.detteNum],
+    ['f-rdt-min','f-rdt-max',a.rendementNum],
+  ];
+  for (const [minId,maxId,val] of checks) {
+    const mn=getAdvFilter(minId), mx=getAdvFilter(maxId);
+    if(val==null) continue;
+    if(mn!=null && val<mn) return false;
+    if(mx!=null && val>mx) return false;
+  }
+  return true;
+}
+
+/* ══════════════════════════════════════
+   RENDER
+   ══════════════════════════════════════ */
+
 function render() {
+  const sectorVal = document.getElementById('sector-filter').value;
   let filtered = allAnalyses.filter(a => {
-    if (activeFilter !== 'all' && a.reco !== activeFilter) return false;
+    if (activeFilter!=='all' && a.reco!==activeFilter) return false;
+    if (sectorVal!=='all' && a.sector!==sectorVal) return false;
     const q = document.getElementById('search').value.toLowerCase();
-    if (q && !a.name.toLowerCase().includes(q)) return false;
+    if (q && !a.name.toLowerCase().includes(q) && !a.sector.toLowerCase().includes(q)) return false;
+    if (!passesAdvFilters(a)) return false;
     return true;
   });
+
   const sortKey = document.getElementById('sort').value;
-  filtered.sort((a, b) => {
+  filtered.sort((a,b) => {
     switch(sortKey) {
       case 'name': return a.name.localeCompare(b.name);
-      case 'score-desc': return b.score - a.score;
-      case 'score-asc': return a.score - b.score;
-      case 'sigma-asc': return a.sigma - b.sigma;
-      case 'sigma-desc': return b.sigma - a.sigma;
-      case 'rendement-desc': return (b.rendementNum||0) - (a.rendementNum||0);
-      case 'per-asc': return (a.perNum||999) - (b.perNum||999);
+      case 'score-desc': return b.score-a.score;
+      case 'score-asc': return a.score-b.score;
+      case 'sigma-asc': return a.sigma-b.sigma;
+      case 'sigma-desc': return b.sigma-a.sigma;
+      case 'rendement-desc': return (b.rendementNum||0)-(a.rendementNum||0);
+      case 'per-asc': return (a.perNum||999)-(b.perNum||999);
       case 'date-desc': return 0;
       default: return 0;
     }
   });
-  document.getElementById('count').textContent = filtered.length + ' analyse' + (filtered.length > 1 ? 's' : '');
-  if (filtered.length === 0) {
-    document.getElementById('dashboard').innerHTML = '<div class="empty">Aucune analyse trouvée.</div>';
+
+  document.getElementById('count').textContent = filtered.length+' analyse'+(filtered.length>1?'s':'');
+
+  if (!filtered.length) {
+    document.getElementById('dashboard').innerHTML='<div class="empty">Aucune analyse trouvée.</div>';
     return;
   }
+
   document.getElementById('dashboard').innerHTML = filtered.map(a => {
-    const recoClass = a.reco.includes('ACHETER') ? 'acheter' : a.reco.includes('VENDRE') ? 'vendre' : 'conserver';
-    const sigmaClass = a.sigma < -0.5 ? 'sigma-neg' : a.sigma > 0.5 ? 'sigma-pos' : 'sigma-neutral';
-    const scoreColor = a.score >= 7 ? 'var(--green)' : a.score >= 4 ? 'var(--orange)' : 'var(--red)';
-    const upsideClass = a.upside && a.upside.startsWith('+') ? 'upside-pos' : 'upside-neg';
-    return `
-    <div class="card" onclick="openDetail('${encodeURIComponent(a.filename)}')">
-      <div class="card-header">
+    const rc = a.reco.includes('ACHETER')?'acheter':a.reco.includes('VENDRE')?'vendre':'conserver';
+    const sc = a.score>=7?'var(--green)':a.score>=4?'var(--orange)':'var(--red)';
+    const uc = a.upside&&a.upside.startsWith('+')?'upside-pos':'upside-neg';
+    const ef = encodeURIComponent(a.filename);
+
+    return `<div class="card" onclick="openDetail('${ef}')">
+      <div class="card-top">
         <span class="card-name">${a.name}</span>
         <span class="card-date">${a.date}</span>
       </div>
-      <div class="card-badges">
-        <span class="badge badge-score" style="color:${scoreColor}">${a.score}/10</span>
-        <span class="badge badge-${recoClass}">${a.reco}</span>
-        <span class="sigma ${sigmaClass}">${a.sigmaRaw}</span>
+      ${a.sector?`<div class="card-sector"><span class="sector-tag">${a.sector}</span></div>`:''}
+      <div class="card-price" id="price-${a.filename}">
+        <span class="live-loading">Cours en direct...</span>
       </div>
-      <div class="card-metrics">
-        <div class="metric"><span class="metric-label">PER</span><span class="metric-value">${a.per || '[N/D]'}</span></div>
-        <div class="metric"><span class="metric-label">Marge op.</span><span class="metric-value">${a.margeOp || '[N/D]'}</span></div>
-        <div class="metric"><span class="metric-label">ROE</span><span class="metric-value">${a.roe || '[N/D]'}</span></div>
-        <div class="metric"><span class="metric-label">Dette/EBITDA</span><span class="metric-value">${a.detteEbitda || '[N/D]'}</span></div>
-        <div class="metric"><span class="metric-label">Rendement</span><span class="metric-value">${a.rendement || '[N/D]'}</span></div>
-        <div class="metric"><span class="metric-label">BNPA</span><span class="metric-value">${a.bnpaGrowth || '[N/D]'}</span></div>
+      <div class="card-badges">
+        <span class="badge badge-score" style="color:${sc}">${a.score}/10</span>
+        <span class="badge badge-${rc}">${a.reco}</span>
+      </div>
+      <div class="card-info-row">
+        ${['score','sigma','per','margeOp','roe','dette','rdt','bnpa','objectif'].map(k =>
+          `<span class="card-info-item" onclick="event.stopPropagation();showInfo('${k}')">${METRIC_INFO[k]?.title?.split(' ')[0]||k} <span class="info-btn">i</span></span>`
+        ).join('')}
+      </div>
+      <div class="card-gauges">
+        ${renderGauge('sigma', a.sigma)}
+        ${renderGauge('per', a.perNum)}
+        ${renderGauge('margeOp', a.margeOpNum)}
+        ${renderGauge('roe', a.roeNum)}
+        ${renderGauge('dette', a.detteNum)}
+        ${renderGauge('rdt', a.rendementNum)}
       </div>
       <div class="card-footer">
-        <span class="consensus-target">Objectif : ${a.objectif || '[N/D]'}</span>
-        ${a.upside ? `<span class="${upsideClass}">${a.upside}</span>` : ''}
+        <span class="consensus-target">Objectif : ${a.objectif||'[N/D]'}</span>
+        ${a.upside?`<span class="${uc}">${a.upside}</span>`:''}
       </div>
     </div>`;
   }).join('');
+
+  updateQuotesUI();
 }
 
-function openDetail(encodedFilename) {
-  const filename = decodeURIComponent(encodedFilename);
-  const a = allAnalyses.find(x => x.filename === filename);
-  if (!a) return;
-  document.getElementById('detail-content').innerHTML = marked.parse(a.md);
-  document.getElementById('detail').style.display = 'block';
+/* ══════════════════════════════════════
+   DETAIL PANEL
+   ══════════════════════════════════════ */
+
+function openDetail(ef) {
+  const fn = decodeURIComponent(ef);
+  const a = allAnalyses.find(x=>x.filename===fn);
+  if(!a)return;
+  let html = marked.parse(a.md);
+  // Inject info buttons next to H2 headings
+  html = html.replace(/<h2[^>]*>(.*?)<\/h2>/g, (match, content) => {
+    const clean = content.replace(/<[^>]+>/g,'').replace(/^\d+\.\s*/,'').trim();
+    const key = Object.keys(SECTION_INFO).find(k => clean.includes(k));
+    if(key) {
+      return `<div class="section-header"><h2>${content}</h2><span class="section-info-btn" onclick="event.stopPropagation();showSectionInfo('${key}')">i</span></div>`;
+    }
+    return match;
+  });
+  document.getElementById('detail-content').innerHTML=html;
+  document.getElementById('detail').style.display='block';
   document.getElementById('overlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  document.body.style.overflow='hidden';
 }
 
 function closeDetail() {
-  document.getElementById('detail').style.display = 'none';
+  document.getElementById('detail').style.display='none';
   document.getElementById('overlay').classList.remove('open');
-  document.body.style.overflow = '';
+  document.body.style.overflow='';
 }
 
-document.getElementById('close-detail').onclick = closeDetail;
-document.getElementById('overlay').onclick = closeDetail;
-document.getElementById('search').oninput = render;
-document.getElementById('sort').onchange = render;
+/* ══════════════════════════════════════
+   INFO POPUP
+   ══════════════════════════════════════ */
+
+function showInfo(key) {
+  const info = METRIC_INFO[key];
+  if(!info) return;
+  document.getElementById('info-title').textContent=info.title;
+  document.getElementById('info-body').innerHTML=info.body;
+  document.getElementById('info-popup').style.display='block';
+  document.getElementById('info-overlay').classList.add('open');
+}
+
+function showSectionInfo(key) {
+  const info = SECTION_INFO[key];
+  if(!info) return;
+  document.getElementById('info-title').textContent=info.title;
+  document.getElementById('info-body').innerHTML=info.body;
+  document.getElementById('info-popup').style.display='block';
+  document.getElementById('info-overlay').classList.add('open');
+}
+
+function closeInfo() {
+  document.getElementById('info-popup').style.display='none';
+  document.getElementById('info-overlay').classList.remove('open');
+}
+
+/* ══════════════════════════════════════
+   INIT
+   ══════════════════════════════════════ */
+
+async function init() {
+  try {
+    const resp = await fetch('/api/analyses');
+    const data = await resp.json();
+    const promises = data.analyses.map(async entry => {
+      try {
+        const r = await fetch(ANALYSES_DIR+entry.file);
+        if(!r.ok)return null;
+        return parseAnalysis(await r.text(), entry.file);
+      } catch(e){return null}
+    });
+    allAnalyses = (await Promise.all(promises)).filter(Boolean);
+
+    // Populate sector filter
+    const sectors = [...new Set(allAnalyses.map(a=>a.sector).filter(Boolean))].sort();
+    const sel = document.getElementById('sector-filter');
+    sel.innerHTML = '<option value="all">Tous secteurs</option>' + sectors.map(s=>`<option value="${s}">${s}</option>`).join('');
+
+    render();
+
+    // Fetch live quotes in background
+    liveQuotes = await fetchQuotes(allAnalyses);
+    updateQuotesUI();
+  } catch(e) {
+    document.getElementById('dashboard').innerHTML='<div class="empty">Impossible de charger. Vérifiez que le serveur est lancé (open-site.sh).</div>';
+  }
+}
+
+/* ══════════════════════════════════════
+   EVENT LISTENERS
+   ══════════════════════════════════════ */
+
+document.getElementById('close-detail').onclick=closeDetail;
+document.getElementById('overlay').onclick=closeDetail;
+document.getElementById('info-close').onclick=closeInfo;
+document.getElementById('info-overlay').onclick=closeInfo;
+document.getElementById('search').oninput=render;
+document.getElementById('sort').onchange=render;
+document.getElementById('sector-filter').onchange=render;
+
 document.querySelectorAll('.filter-btn').forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    activeFilter = btn.dataset.filter;
+    activeFilter=btn.dataset.filter;
     render();
   };
 });
+
 document.getElementById('refresh').onclick = () => {
-  const btn = document.getElementById('refresh');
+  const btn=document.getElementById('refresh');
   btn.classList.add('spinning');
-  init().finally(() => setTimeout(() => btn.classList.remove('spinning'), 300));
+  init().finally(()=>setTimeout(()=>btn.classList.remove('spinning'),300));
 };
-document.onkeydown = (e) => { if (e.key === 'Escape') closeDetail(); };
+
+document.getElementById('toggle-adv').onclick = () => {
+  document.getElementById('adv-filters').classList.toggle('open');
+};
+
+// Advanced filter inputs trigger render on change
+document.querySelectorAll('.adv-f input').forEach(inp => { inp.oninput=render; });
+
+document.getElementById('adv-reset').onclick = () => {
+  document.querySelectorAll('.adv-f input').forEach(inp => { inp.value=''; });
+  render();
+};
+
+document.onkeydown = e => {
+  if(e.key==='Escape'){closeDetail();closeInfo();}
+};
 
 init();
 </script>
