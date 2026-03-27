@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyses Fondamentales</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2333;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text2: #8b949e;
+  --green: #3fb950;
+  --orange: #d29922;
+  --red: #f85149;
+  --blue: #58a6ff;
+  --accent: #1f6feb;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+a { color: var(--blue); text-decoration: none; }
+
+/* Header */
+.header { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.header h1 { font-size: 20px; font-weight: 600; white-space: nowrap; }
+.header .count { color: var(--text2); font-size: 14px; }
+.search { flex: 1; min-width: 200px; max-width: 400px; margin-left: auto; }
+.search input { width: 100%; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 14px; outline: none; }
+.search input:focus { border-color: var(--accent); }
+.search input::placeholder { color: var(--text2); }
+.refresh-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text2); font-size: 18px; padding: 4px 10px; cursor: pointer; transition: all 0.15s; line-height: 1; }
+.refresh-btn:hover { border-color: var(--text2); color: var(--text); }
+.refresh-btn.spinning { animation: spin 0.6s linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Filters */
+.filters { padding: 12px 32px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.filters label { color: var(--text2); font-size: 13px; margin-right: 4px; }
+.filter-btn { padding: 4px 12px; font-size: 13px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.filter-btn:hover { border-color: var(--text2); }
+.filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sort-select { padding: 4px 8px; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); cursor: pointer; margin-left: auto; }
+
+/* Dashboard grid */
+.dashboard { padding: 24px 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+
+/* Card */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; cursor: pointer; transition: all 0.15s; position: relative; }
+.card:hover { border-color: var(--text2); transform: translateY(-1px); }
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.card-name { font-size: 17px; font-weight: 600; }
+.card-date { font-size: 12px; color: var(--text2); }
+.card-badges { display: flex; gap: 8px; margin-bottom: 14px; }
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.badge-acheter { background: rgba(63,185,80,0.15); color: var(--green); }
+.badge-conserver { background: rgba(210,153,34,0.15); color: var(--orange); }
+.badge-vendre { background: rgba(248,81,73,0.15); color: var(--red); }
+.badge-score { background: rgba(88,166,255,0.15); color: var(--blue); }
+.sigma { font-size: 13px; font-weight: 600; }
+.sigma-neg { color: var(--green); }
+.sigma-pos { color: var(--red); }
+.sigma-neutral { color: var(--orange); }
+
+.card-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+.metric { display: flex; justify-content: space-between; font-size: 13px; }
+.metric-label { color: var(--text2); }
+.metric-value { font-weight: 500; }
+.card-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.consensus-target { font-size: 13px; }
+.upside-pos { color: var(--green); font-weight: 600; }
+.upside-neg { color: var(--red); font-weight: 600; }
+
+/* Detail view */
+.detail-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; }
+.detail-overlay.open { display: block; }
+.detail-panel { position: fixed; top: 0; right: 0; width: min(900px, 90vw); height: 100vh; background: var(--bg); border-left: 1px solid var(--border); overflow-y: auto; z-index: 101; padding: 32px; }
+.detail-close { position: sticky; top: 0; float: right; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 6px 14px; cursor: pointer; font-size: 14px; z-index: 10; }
+.detail-close:hover { background: var(--surface2); }
+
+/* Markdown rendered content */
+.md-content h1 { font-size: 24px; margin: 24px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.md-content h2 { font-size: 19px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--blue); }
+.md-content h3 { font-size: 15px; margin: 18px 0 8px; color: var(--text); }
+.md-content p { margin: 8px 0; color: var(--text); font-size: 14px; }
+.md-content blockquote { border-left: 3px solid var(--accent); padding: 8px 16px; margin: 12px 0; background: var(--surface); border-radius: 0 6px 6px 0; font-size: 14px; }
+.md-content table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+.md-content th { background: var(--surface2); padding: 8px 10px; text-align: left; border: 1px solid var(--border); font-weight: 600; }
+.md-content td { padding: 7px 10px; border: 1px solid var(--border); }
+.md-content tr:hover td { background: var(--surface); }
+.md-content ul, .md-content ol { margin: 8px 0 8px 20px; font-size: 14px; }
+.md-content li { margin: 3px 0; }
+.md-content strong { color: var(--text); }
+.md-content em { color: var(--text2); }
+.md-content hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+.md-content code { background: var(--surface2); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+
+/* Loading & empty */
+.loading { text-align: center; padding: 60px; color: var(--text2); }
+.empty { text-align: center; padding: 60px; color: var(--text2); }
+
+@media (max-width: 600px) {
+  .header, .filters, .dashboard { padding-left: 16px; padding-right: 16px; }
+  .dashboard { grid-template-columns: 1fr; }
+  .detail-panel { width: 100vw; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Analyses Fondamentales</h1>
+  <span class="count" id="count"></span>
+  <div class="search">
+    <input type="text" id="search" placeholder="Rechercher une entreprise...">
+  </div>
+  <button class="refresh-btn" id="refresh" title="Rafraîchir les analyses">↻</button>
+</div>
+
+<div class="filters">
+  <label>Reco :</label>
+  <button class="filter-btn active" data-filter="all">Toutes</button>
+  <button class="filter-btn" data-filter="ACHETER">Acheter</button>
+  <button class="filter-btn" data-filter="CONSERVER">Conserver</button>
+  <button class="filter-btn" data-filter="VENDRE">Vendre</button>
+  <select class="sort-select" id="sort">
+    <option value="name">Tri : Nom</option>
+    <option value="score-desc">Score ↓</option>
+    <option value="score-asc">Score ↑</option>
+    <option value="sigma-asc">σ ↑ (plus sous-évalué)</option>
+    <option value="sigma-desc">σ ↓ (plus sur-évalué)</option>
+    <option value="rendement-desc">Rendement ↓</option>
+    <option value="per-asc">PER ↑</option>
+    <option value="date-desc">Date ↓</option>
+  </select>
+</div>
+
+<div class="dashboard" id="dashboard">
+  <div class="loading">Chargement des analyses...</div>
+</div>
+
+<div class="detail-overlay" id="overlay"></div>
+<div class="detail-panel" id="detail" style="display:none">
+  <button class="detail-close" id="close-detail">✕ Fermer</button>
+  <div class="md-content" id="detail-content"></div>
+</div>
+
+<script>
+const ANALYSES_DIR = 'analyses/';
+let allAnalyses = [];
+let activeFilter = 'all';
+
+async function init() {
+  try {
+    const resp = await fetch('/api/analyses');
+    const data = await resp.json();
+    const promises = data.analyses.map(async (entry) => {
+      try {
+        const mdResp = await fetch(ANALYSES_DIR + entry.file);
+        if (!mdResp.ok) return null;
+        const md = await mdResp.text();
+        return parseAnalysis(md, entry.file);
+      } catch(e) { return null; }
+    });
+    allAnalyses = (await Promise.all(promises)).filter(Boolean);
+    render();
+  } catch(e) {
+    document.getElementById('dashboard').innerHTML = '<div class="empty">Impossible de charger les analyses. Vérifiez que le serveur est lancé (open-site.sh).</div>';
+  }
+}
+
+function parseAnalysis(md, filename) {
+  const a = { filename, md, name: '', date: '', cours: '', capi: '', score: 0, reco: '', sigma: 0, sigmaRaw: '', per: '', perHist: '', bnpaGrowth: '', margeOp: '', roe: '', detteEbitda: '', rendement: '', objectif: '', upside: '', resume: '' };
+  const h1 = md.match(/^#\s+(.+?)(?:\s*\(|$)/m);
+  if (h1) a.name = h1[1].trim();
+  const header = md.match(/>\s*\*\*Date\s*:\*\*\s*(.+?)\s*\|/);
+  if (header) a.date = header[1].trim();
+  const cours = md.match(/\*\*Cours\s*:\*\*\s*([\d,.]+)/);
+  if (cours) a.cours = cours[1];
+  const capi = md.match(/\*\*Capi\s*:\*\*\s*([\d\s]+\s*M)/);
+  if (capi) a.capi = capi[1].trim();
+  const tableRows = md.match(/\|\s*\d+\s*\|[^\n]+/g) || [];
+  tableRows.forEach(row => {
+    const cells = row.split('|').map(c => c.trim()).filter(Boolean);
+    if (cells.length < 3) return;
+    const num = parseInt(cells[0]);
+    const val = cells[2].replace(/\*\*/g, '');
+    switch(num) {
+      case 1: a.score = parseFloat(val) || 0; break;
+      case 2: a.reco = val.toUpperCase().trim(); break;
+      case 3: a.sigmaRaw = val; a.sigma = parseFloat(val) || 0; break;
+      case 4:
+        a.per = val;
+        const perMatch = val.match(/([\d.]+)\s*vs\s*([\d.]+)/);
+        if (perMatch) { a.perNum = parseFloat(perMatch[1]); a.perHist = perMatch[2]; }
+        break;
+      case 5: a.bnpaGrowth = val; break;
+      case 6: a.margeOp = val.split('(')[0].trim(); break;
+      case 7: a.roe = val.split('(')[0].trim(); break;
+      case 8: a.detteEbitda = val; break;
+      case 9: a.rendement = val.split('%')[0].trim() + '%'; a.rendementNum = parseFloat(val) || 0; break;
+      case 10:
+        a.objectif = val;
+        const upMatch = val.match(/\(([+-]?[\d.]+%)\)/);
+        if (upMatch) a.upside = upMatch[1];
+        break;
+    }
+  });
+  const resumeMatch = md.match(/## Résumé exécutif\s*\n(?:>.*\n\s*\n)?([\s\S]*?)(?=\n---|\n## )/);
+  if (resumeMatch) a.resume = resumeMatch[1].trim().slice(0, 200) + '...';
+  return a;
+}
+
+function render() {
+  let filtered = allAnalyses.filter(a => {
+    if (activeFilter !== 'all' && a.reco !== activeFilter) return false;
+    const q = document.getElementById('search').value.toLowerCase();
+    if (q && !a.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sortKey = document.getElementById('sort').value;
+  filtered.sort((a, b) => {
+    switch(sortKey) {
+      case 'name': return a.name.localeCompare(b.name);
+      case 'score-desc': return b.score - a.score;
+      case 'score-asc': return a.score - b.score;
+      case 'sigma-asc': return a.sigma - b.sigma;
+      case 'sigma-desc': return b.sigma - a.sigma;
+      case 'rendement-desc': return (b.rendementNum||0) - (a.rendementNum||0);
+      case 'per-asc': return (a.perNum||999) - (b.perNum||999);
+      case 'date-desc': return 0;
+      default: return 0;
+    }
+  });
+  document.getElementById('count').textContent = filtered.length + ' analyse' + (filtered.length > 1 ? 's' : '');
+  if (filtered.length === 0) {
+    document.getElementById('dashboard').innerHTML = '<div class="empty">Aucune analyse trouvée.</div>';
+    return;
+  }
+  document.getElementById('dashboard').innerHTML = filtered.map(a => {
+    const recoClass = a.reco.includes('ACHETER') ? 'acheter' : a.reco.includes('VENDRE') ? 'vendre' : 'conserver';
+    const sigmaClass = a.sigma < -0.5 ? 'sigma-neg' : a.sigma > 0.5 ? 'sigma-pos' : 'sigma-neutral';
+    const scoreColor = a.score >= 7 ? 'var(--green)' : a.score >= 4 ? 'var(--orange)' : 'var(--red)';
+    const upsideClass = a.upside && a.upside.startsWith('+') ? 'upside-pos' : 'upside-neg';
+    return `
+    <div class="card" onclick="openDetail('${encodeURIComponent(a.filename)}')">
+      <div class="card-header">
+        <span class="card-name">${a.name}</span>
+        <span class="card-date">${a.date}</span>
+      </div>
+      <div class="card-badges">
+        <span class="badge badge-score" style="color:${scoreColor}">${a.score}/10</span>
+        <span class="badge badge-${recoClass}">${a.reco}</span>
+        <span class="sigma ${sigmaClass}">${a.sigmaRaw}</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">PER</span><span class="metric-value">${a.per || '[N/D]'}</span></div>
+        <div class="metric"><span class="metric-label">Marge op.</span><span class="metric-value">${a.margeOp || '[N/D]'}</span></div>
+        <div class="metric"><span class="metric-label">ROE</span><span class="metric-value">${a.roe || '[N/D]'}</span></div>
+        <div class="metric"><span class="metric-label">Dette/EBITDA</span><span class="metric-value">${a.detteEbitda || '[N/D]'}</span></div>
+        <div class="metric"><span class="metric-label">Rendement</span><span class="metric-value">${a.rendement || '[N/D]'}</span></div>
+        <div class="metric"><span class="metric-label">BNPA</span><span class="metric-value">${a.bnpaGrowth || '[N/D]'}</span></div>
+      </div>
+      <div class="card-footer">
+        <span class="consensus-target">Objectif : ${a.objectif || '[N/D]'}</span>
+        ${a.upside ? `<span class="${upsideClass}">${a.upside}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(encodedFilename) {
+  const filename = decodeURIComponent(encodedFilename);
+  const a = allAnalyses.find(x => x.filename === filename);
+  if (!a) return;
+  document.getElementById('detail-content').innerHTML = marked.parse(a.md);
+  document.getElementById('detail').style.display = 'block';
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDetail() {
+  document.getElementById('detail').style.display = 'none';
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('close-detail').onclick = closeDetail;
+document.getElementById('overlay').onclick = closeDetail;
+document.getElementById('search').oninput = render;
+document.getElementById('sort').onchange = render;
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    render();
+  };
+});
+document.getElementById('refresh').onclick = () => {
+  const btn = document.getElementById('refresh');
+  btn.classList.add('spinning');
+  init().finally(() => setTimeout(() => btn.classList.remove('spinning'), 300));
+};
+document.onkeydown = (e) => { if (e.key === 'Escape') closeDetail(); };
+
+init();
+</script>
+</body>
+</html>
